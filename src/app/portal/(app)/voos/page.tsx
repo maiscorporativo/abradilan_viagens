@@ -3,6 +3,9 @@ import { requirePassenger } from "@/lib/auth";
 import { Badge, Card, CardBody, EmptyState } from "@/components/ui";
 import { formatDateTimeBR } from "@/lib/utils";
 import { ArrowRight, Plane, PlaneLanding, PlaneTakeoff } from "lucide-react";
+import { FlightLivePanel, LiveStatusRefresher } from "@/components/flight-live";
+import { parseLive } from "@/lib/flight-status";
+import { refreshMyFlightsLive } from "./actions";
 
 export default async function VoosPage() {
   const session = await requirePassenger();
@@ -25,7 +28,10 @@ export default async function VoosPage() {
 
   return (
     <div>
-      <h2 className="mb-4 text-base font-bold text-slate-900">Meus voos</h2>
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <h2 className="text-base font-bold text-slate-900">Meus voos</h2>
+        {flights.length > 0 && <LiveStatusRefresher action={refreshMyFlightsLive} />}
+      </div>
       {flights.length === 0 ? (
         <EmptyState
           icon={<Plane className="h-10 w-10" />}
@@ -95,6 +101,11 @@ export default async function VoosPage() {
                   </p>
                 )}
                 {f.notes && <p className="mt-2 text-xs text-slate-500">{f.notes}</p>}
+                <FlightLivePanel
+                  live={parseLive(f.liveData)}
+                  checkedAt={f.liveCheckedAt?.toISOString() ?? null}
+                  expectedRoute={`${f.originIata}-${f.destIata}`}
+                />
               </CardBody>
             </Card>
           ))}

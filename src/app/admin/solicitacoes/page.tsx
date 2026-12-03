@@ -64,7 +64,12 @@ export default async function SolicitacoesPage() {
           handledBy: r.handledBy,
           dispatchLog: r.dispatchLog,
           createdAt: r.createdAt.toISOString(),
-          detail: toRequestDetail(r),
+          detail: {
+            ...toRequestDetail(r),
+            dispatchLog: [r.dispatchLog, r.copyLog && `Cópia ao solicitante: ${r.copyLog}`]
+              .filter(Boolean)
+              .join(" · "),
+          },
           chosenQuoteId: r.chosenQuoteId,
           events: r.events.map((e) => ({
             status: e.status,

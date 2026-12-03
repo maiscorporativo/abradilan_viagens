@@ -1,8 +1,9 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, refresh } from "next/cache";
 import { db } from "@/lib/db";
-import { requireWriter, requireTripWriter } from "@/lib/auth";
+import { requireWriter, requireTripWriter, requireTripAccess } from "@/lib/auth";
+import { refreshLiveStatus } from "@/lib/flight-status";
 import { parseDateTimeInput } from "@/lib/utils";
 import { saveUpload, ALLOWED_UPLOAD_TYPES } from "@/lib/storage";
 
@@ -108,7 +109,14 @@ export async function updateFlight(
 
   await db.flight.update({
     where: { id: flightId },
-    data: { ...(await enrich(data)), locator: codes[0] ?? "" },
+    // número/data podem ter mudado: invalida o status ao vivo em cache
+    data: {
+      ...(await enrich(data)),
+      locator: codes[0] ?? "",
+      liveStatus: "",
+      liveData: "",
+      liveCheckedAt: null,
+    },
   });
   revalidatePath(`/admin/t/${tripId}/flights`);
   return { ok: true };
@@ -249,4 +257,13 @@ export async function deleteAirport(iata: string) {
   await requireWriter();
   await db.airport.delete({ where: { iata } });
   revalidatePath("/admin/airlines");
+}
+
+/** Atualiza o status ao vivo dos voos da viagem (respeitando o cache). */
+export async function refreshTripFlightsLive(tripId: string, force: boolean) {
+  await requireTripAccess(tripId);
+  const flights = await db.flight.findMany({ where: { tripId } });
+  const result = await refreshLiveStatus(flights, { force });
+  if (result.updated > 0) refresh();
+  return result;
 }

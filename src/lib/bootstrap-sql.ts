@@ -136,6 +136,9 @@ CREATE TABLE "Flight" (
     "arrDateTime" DATETIME,
     "locator" TEXT NOT NULL DEFAULT '',
     "notes" TEXT NOT NULL DEFAULT '',
+    "liveStatus" TEXT NOT NULL DEFAULT '',
+    "liveData" TEXT NOT NULL DEFAULT '',
+    "liveCheckedAt" DATETIME,
     "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT "Flight_tripId_fkey" FOREIGN KEY ("tripId") REFERENCES "Trip" ("id") ON DELETE CASCADE ON UPDATE CASCADE
 );

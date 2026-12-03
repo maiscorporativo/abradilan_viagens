@@ -78,3 +78,15 @@ export function toRequestDetail(
     eventName: r.eventName,
   };
 }
+
+/** Resumo do envio da cópia para o associado, sem o erro técnico do log. */
+export function friendlyCopyLog(log: string): string {
+  if (!log) return "";
+  const canais = [
+    log.includes("E-mail enviado") && "e-mail",
+    log.includes("WhatsApp enviado") && "WhatsApp",
+  ].filter(Boolean);
+  return canais.length > 0
+    ? `Pedido registrado. Cópia enviada por ${canais.join(" e ")}.`
+    : "Pedido registrado.";
+}

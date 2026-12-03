@@ -11,7 +11,7 @@ export default function NewTripPage() {
   return (
     <div className="mx-auto max-w-2xl">
       <PageHeader
-        title="Nova viagem de incentivo"
+        title="Nova viagem ou evento"
         subtitle="Defina os dados básicos — tudo pode ser ajustado depois nas configurações."
       />
       <Card>

@@ -5,8 +5,10 @@ import {
 } from "react";
 import {
   createFlight, updateFlight, deleteFlight, setFlightPassengers,
-  type ActionState,
+  refreshTripFlightsLive, type ActionState,
 } from "./actions";
+import { FlightLivePanel, LiveStatusRefresher } from "@/components/flight-live";
+import type { FlightLive } from "@/lib/flight-live-types";
 import {
   Badge, Button, Card, CardBody, EmptyState, Field, Input, Modal, Select,
   SubmitButton, Textarea,
@@ -32,6 +34,8 @@ export type FlightRow = {
   depDateTime: string;
   arrDateTime: string;
   notes: string;
+  live: FlightLive | null;
+  liveCheckedAt: string | null;
   locators: FlightLocatorRow[];
   passengers: {
     id: string;
@@ -73,13 +77,16 @@ export function FlightsClient({
 
   return (
     <>
-      {canWrite && (
-        <div className="mb-4 flex justify-end">
+      <div className="mb-4 flex items-center justify-end gap-2">
+        {flights.length > 0 && (
+          <LiveStatusRefresher action={(force) => refreshTripFlightsLive(tripId, force)} />
+        )}
+        {canWrite && (
           <Button onClick={() => setCreating(true)}>
             <Plus className="h-4 w-4" /> Novo voo
           </Button>
-        </div>
-      )}
+        )}
+      </div>
 
       {flights.length === 0 ? (
         <EmptyState
@@ -181,6 +188,11 @@ export function FlightsClient({
                     <Clock className="h-3 w-3" /> {f.notes}
                   </p>
                 )}
+                <FlightLivePanel
+                  live={f.live}
+                  checkedAt={f.liveCheckedAt}
+                  expectedRoute={`${f.originIata}-${f.destIata}`}
+                />
               </CardBody>
             </Card>
           ))}

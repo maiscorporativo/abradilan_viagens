@@ -208,7 +208,7 @@ export function DetailClient({
 
           {copyLog && (
             <p className="rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-500">
-              Cópia ao solicitante: {copyLog}
+              {copyLog}
             </p>
           )}
         </CardBody>

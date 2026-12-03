@@ -18,15 +18,15 @@ export default async function AdminHome() {
   return (
     <div>
       <PageHeader
-        title="Viagens de incentivo"
-        subtitle="Selecione uma viagem para gerenciar ou crie uma nova."
+        title="Viagens e Eventos"
+        subtitle="Selecione uma viagem ou evento, ou crie um novo cadastro."
         actions={
           canWrite(session.role) && (
             <Link
               href="/admin/trips/new"
               className="inline-flex items-center gap-1.5 rounded-lg bg-brand-700 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-brand-800"
             >
-              <Plus className="h-4 w-4" /> Nova viagem
+              <Plus className="h-4 w-4" /> Novo cadastro
             </Link>
           )
         }
@@ -35,8 +35,8 @@ export default async function AdminHome() {
       {trips.length === 0 ? (
         <EmptyState
           icon={<Plane className="h-10 w-10" />}
-          title="Nenhuma viagem cadastrada"
-          description="Crie a primeira viagem de incentivo para começar a cadastrar passageiros, voos e cronogramas."
+          title="Nenhuma viagem ou evento cadastrado"
+          description="Crie o primeiro cadastro para adicionar passageiros, voos e cronogramas."
         />
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">

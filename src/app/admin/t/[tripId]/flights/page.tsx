@@ -4,6 +4,7 @@ import { requireStaff, canWrite } from "@/lib/auth";
 import { PageHeader } from "@/components/ui";
 import { FlightsClient } from "./flights-client";
 import { toInputDateTime } from "@/lib/utils";
+import { parseLive } from "@/lib/flight-status";
 
 export default async function FlightsPage({
   params,
@@ -71,6 +72,8 @@ export default async function FlightsPage({
           depDateTime: toInputDateTime(f.depDateTime),
           arrDateTime: toInputDateTime(f.arrDateTime),
           notes: f.notes,
+          live: parseLive(f.liveData),
+          liveCheckedAt: f.liveCheckedAt?.toISOString() ?? null,
           locators: f.locators.map((l) => ({ id: l.id, code: l.code })),
           passengers: f.passengers.map((fp) => ({
             id: fp.passenger.id,

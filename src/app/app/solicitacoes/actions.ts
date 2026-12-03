@@ -11,6 +11,7 @@ import {
   loadOwnRequest, sendRequesterCopy, canAssociateEdit, canAssociateCancel,
 } from "@/lib/travel-request";
 import { readRequestForm } from "@/lib/travel-request-form";
+import { friendlyCopyLog } from "@/lib/request-view";
 
 export type EditRequestState = {
   error?: string;
@@ -158,7 +159,7 @@ export async function resendOwnCopy(
   // desligada — foi o associado que pediu agora.
   const copy = await sendRequesterCopy({ ...request, sendCopy: true });
   revalidatePath(`/app/solicitacoes/${requestId}`);
-  return { ok: true, detail: copy.log, link: copy.whatsappLink };
+  return { ok: true, detail: friendlyCopyLog(copy.log), link: copy.whatsappLink };
 }
 
 /** Link wa.me com a cópia, quando a Evolution não está disponível. */

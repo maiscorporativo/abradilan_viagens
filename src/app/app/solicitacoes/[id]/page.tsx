@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { requireAssociate } from "@/lib/auth";
 import { protocolOf, itineraryLabel } from "@/lib/briefing";
-import { toRequestDetail } from "@/lib/request-view";
+import { toRequestDetail, friendlyCopyLog } from "@/lib/request-view";
 import {
   loadOwnRequest, canAssociateEdit, canAssociateCancel,
 } from "@/lib/travel-request";
@@ -33,10 +33,10 @@ export default async function SolicitacaoPage({
         status={request.status}
         createdAt={request.createdAt.toISOString()}
         editedAt={request.editedAt?.toISOString() ?? null}
-        copyLog={request.copyLog}
+        copyLog={friendlyCopyLog(request.copyLog)}
         canEdit={canAssociateEdit(request.status)}
         canCancel={canAssociateCancel(request.status)}
-        detail={toRequestDetail(request)}
+        detail={{ ...toRequestDetail(request), dispatchLog: "" }}
         chosenQuoteId={request.chosenQuoteId}
         events={request.events.map((e) => ({
           status: e.status,

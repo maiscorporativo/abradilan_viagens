@@ -228,6 +228,11 @@ model Flight {
   // exibição; o cadastro atual usa a lista em FlightLocator.
   locator      String    @default("")
   notes        String    @default("")
+  // Status em tempo real (Apify). liveData guarda o JSON normalizado de
+  // src/lib/flight-status.ts; liveCheckedAt controla o cache.
+  liveStatus    String    @default("")
+  liveData      String    @default("")
+  liveCheckedAt DateTime?
   createdAt    DateTime  @default(now())
 
   trip       Trip              @relation(fields: [tripId], references: [id], onDelete: Cascade)
