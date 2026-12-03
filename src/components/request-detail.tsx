@@ -6,7 +6,7 @@ import {
   HOTEL_CATEGORIES, ROOM_TYPES, CAR_CATEGORIES, TRAVEL_PASSENGER_TYPES,
   TRAVEL_DOC_TYPES,
 } from "@/lib/constants";
-import { formatDateBR } from "@/lib/utils";
+import { formatCpf, formatDateBR } from "@/lib/utils";
 import { Plane, BedDouble, Car, LifeBuoy, Route, Users } from "lucide-react";
 
 export type SegmentRow = {
@@ -22,6 +22,7 @@ export type PassengerRow = {
   name: string;
   type: string;
   birthDate: string | null;
+  cpf: string;
   docType: string;
   docNumber: string;
   docExpiry: string | null;
@@ -165,6 +166,7 @@ export function RequestDetail({ r }: { r: RequestDetailData }) {
                     {TRAVEL_PASSENGER_TYPES[p.type] ?? p.type}
                   </span>
                 </p>
+                <Item label="CPF" value={p.cpf ? formatCpf(p.cpf) : null} />
                 <Item
                   label={TRAVEL_DOC_TYPES[p.docType] ?? p.docType}
                   value={

@@ -66,6 +66,7 @@ export default async function EditarSolicitacaoPage({
             name: p.name,
             type: p.type,
             birthDate: toInput(p.birthDate),
+            cpf: p.cpf,
             docType: p.docType,
             docNumber: p.docNumber,
             docExpiry: toInput(p.docExpiry),

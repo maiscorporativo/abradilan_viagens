@@ -575,6 +575,9 @@ model TravelRequest {
   // O associado só pode editar enquanto ninguém assumiu (status NOVO).
   editedAt    DateTime?
 
+  // Viagem criada a partir deste pedido (botão "Criar viagem").
+  tripId String?
+
   // Opção de cotação escolhida pelo associado (fecha a solicitação).
   chosenQuoteId String?
   decidedAt     DateTime?
@@ -658,6 +661,7 @@ model TravelPassenger {
   name       String // nome completo, como no documento
   type       String    @default("TITULAR") // TITULAR | ACOMPANHANTE | COLABORADOR | CONVIDADO
   birthDate  DateTime?
+  cpf        String    @default("") // só dígitos; acesso à área do passageiro
   docType    String    @default("PASSAPORTE") // PASSAPORTE | RG | CPF | OUTRO
   docNumber  String    @default("")
   docExpiry  DateTime?

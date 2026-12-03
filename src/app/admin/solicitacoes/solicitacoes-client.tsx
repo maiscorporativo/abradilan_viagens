@@ -1,6 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { createTripFromRequest } from "./trip-actions";
 import { resendBriefing } from "./actions";
 import {
   Badge, Button, Card, CardBody, EmptyState, Modal,
@@ -13,7 +16,7 @@ import { RequestTimeline, type StageEvent } from "@/components/request-timeline"
 import { QuotesPanel, type QuoteRow } from "./quotes-panel";
 import { itineraryLabel } from "@/lib/briefing";
 import { formatDateBR, formatDateTimeBR } from "@/lib/utils";
-import { Headset, Send, Mail, Phone, Building2 } from "lucide-react";
+import { Headset, Send, Mail, Phone, Building2, Plane } from "lucide-react";
 
 export type RequestRow = {
   id: string;
@@ -41,6 +44,8 @@ export type RequestRow = {
   events: StageEvent[];
   quotes: QuoteRow[];
   chosenQuoteId: string | null;
+  /** Viagem já criada a partir deste pedido. */
+  tripId: string | null;
 };
 
 const statusTone: Record<string, string> = {
@@ -60,6 +65,29 @@ export function SolicitacoesClient({
 }) {
   const [detail, setDetail] = useState<RequestRow | null>(null);
   const [handling, setHandling] = useState<RequestRow | null>(null);
+  const [tripError, setTripError] = useState<string | null>(null);
+  const [creating, startCreate] = useTransition();
+  const router = useRouter();
+
+  function createTrip(r: RequestRow) {
+    const semCpf = r.detail.passengers
+      .filter((p) => !p.cpf && p.docType !== "CPF")
+      .map((p) => p.name);
+    const aviso = semCpf.length
+      ? `\n\nSem CPF: ${semCpf.join(", ")}. Sem CPF, a pessoa não entra na área do passageiro. Você pode completar depois.`
+      : "";
+    if (!window.confirm(`Criar a viagem com ${r.detail.passengers.length} passageiro(s) deste pedido?${aviso}`)) return;
+    startCreate(async () => {
+      try {
+        const res = await createTripFromRequest(r.id);
+        if (res.tripId) router.push(`/admin/t/${res.tripId}/passengers`);
+        else setTripError(res.error ?? "Não foi possível criar a viagem.");
+      } catch {
+        setTripError("Não foi possível criar a viagem. Tente de novo.");
+      }
+    });
+  }
+
   const [resendMsg, setResendMsg] = useState<string | null>(null);
   const [resendLink, setResendLink] = useState<string | null>(null);
 
@@ -135,6 +163,21 @@ export function SolicitacoesClient({
                 <Button variant="outline" size="sm" onClick={() => setDetail(r)}>
                   Ver briefing
                 </Button>
+                {r.tripId ? (
+                  <Link
+                    href={`/admin/t/${r.tripId}`}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                  >
+                    <Plane className="h-3.5 w-3.5" /> Abrir viagem
+                  </Link>
+                ) : (
+                  canWrite &&
+                  r.status === "FECHADO" && (
+                    <Button size="sm" disabled={creating} onClick={() => createTrip(r)}>
+                      <Plane className="h-3.5 w-3.5" /> Criar viagem
+                    </Button>
+                  )
+                )}
                 <Button size="sm" onClick={() => setHandling(r)}>
                   Atender
                 </Button>
@@ -185,6 +228,10 @@ export function SolicitacoesClient({
             canWrite={canWrite}
           />
         )}
+      </Modal>
+
+      <Modal open={!!tripError} onClose={() => setTripError(null)} title="Criar viagem">
+        <p className="text-sm text-slate-700">{tripError}</p>
       </Modal>
 
       <Modal

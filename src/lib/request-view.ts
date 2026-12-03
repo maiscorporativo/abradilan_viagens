@@ -35,6 +35,7 @@ export function toRequestDetail(
         name: p.name,
         type: p.type,
         birthDate: p.birthDate?.toISOString() ?? null,
+        cpf: p.cpf,
         docType: p.docType,
         docNumber: p.docNumber,
         docExpiry: p.docExpiry?.toISOString() ?? null,

@@ -10,6 +10,7 @@ import {
   TIME_PREFERENCES, CABIN_CLASSES, SEAT_PREFERENCES, HOTEL_CATEGORIES,
   ROOM_TYPES, CAR_CATEGORIES, TRAVEL_PASSENGER_TYPES, TRAVEL_DOC_TYPES,
 } from "@/lib/constants";
+import { formatCpf, isValidCpf } from "@/lib/utils";
 import {
   AlertCircle, CheckCircle2, MessageCircle, Plus, Trash2, Plane, BedDouble,
   Car, LifeBuoy, Users, Route, Mail,
@@ -37,6 +38,7 @@ export type FormInitial = {
     name: string;
     type: string;
     birthDate: string;
+    cpf: string;
     docType: string;
     docNumber: string;
     docExpiry: string;
@@ -419,6 +421,23 @@ export function LinhaDiretaForm({
                     name={`pax_nationality_${i}`}
                     defaultValue={v?.passengers[i]?.nationality ?? ""}
                     placeholder="Brasileira"
+                  />
+                </Field>
+                <Field label="CPF">
+                  {/* Validado no navegador: um erro vindo do servidor limparia
+                      os demais campos do formulário. */}
+                  <Input
+                    name={`pax_cpf_${i}`}
+                    inputMode="numeric"
+                    placeholder="000.000.000-00"
+                    defaultValue={v?.passengers[i]?.cpf ? formatCpf(v.passengers[i].cpf) : ""}
+                    onChange={(e) =>
+                      e.target.setCustomValidity(
+                        e.target.value.trim() && !isValidCpf(e.target.value)
+                          ? "CPF inválido. Confira os números."
+                          : ""
+                      )
+                    }
                   />
                 </Field>
                 <Field label="Documento">

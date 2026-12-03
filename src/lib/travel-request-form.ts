@@ -1,6 +1,6 @@
 import "server-only";
 import type { Prisma } from "@prisma/client";
-import { parseDateInput } from "./utils";
+import { isValidCpf, onlyDigits, parseDateInput } from "./utils";
 
 // ---------------------------------------------------------------------------
 // Leitura e validação do formulário da linha direta.
@@ -23,6 +23,7 @@ export type PassengerInput = {
   name: string;
   type: string;
   birthDate: Date | null;
+  cpf: string;
   docType: string;
   docNumber: string;
   docExpiry: Date | null;
@@ -75,6 +76,7 @@ function readPassengers(formData: FormData): PassengerInput[] {
       name: get("name", i),
       type: get("type", i) || "TITULAR",
       birthDate: parseDateInput(get("birthDate", i)),
+      cpf: onlyDigits(get("cpf", i)),
       docType: get("docType", i) || "PASSAPORTE",
       docNumber: get("docNumber", i),
       docExpiry: parseDateInput(get("docExpiry", i)),
@@ -113,6 +115,7 @@ export type RequestScalarData = Omit<
   | "status"
   | "handledBy"
   | "dispatchLog"
+  | "tripId"
   | "copyLog"
   | "createdAt"
   | "updatedAt"
@@ -152,6 +155,10 @@ export function readRequestForm(
   }
   if (passengers.length === 0) {
     return { error: "Informe ao menos um passageiro." };
+  }
+  const badCpf = passengers.find((p) => p.cpf && !isValidCpf(p.cpf));
+  if (badCpf) {
+    return { error: `O CPF de ${badCpf.name} não é válido. Confira os números.` };
   }
   if (!purpose) {
     return { error: "Descreva brevemente o motivo da viagem." };

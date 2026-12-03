@@ -9,6 +9,7 @@ import { AlertCircle } from "lucide-react";
 
 export default async function SolicitacoesPage() {
   const session = await requireStaff();
+  const writer = canWrite(session.role);
   const requests = await db.travelRequest.findMany({
     orderBy: [{ status: "asc" }, { createdAt: "desc" }],
     take: 200,
@@ -19,6 +20,14 @@ export default async function SolicitacoesPage() {
       events: { orderBy: { createdAt: "asc" } },
     },
   });
+
+  // Viagens já criadas; se a viagem foi excluída, o botão volta a aparecer.
+  const tripIds = requests.flatMap((r) => (r.tripId ? [r.tripId] : []));
+  const liveTrips = new Set(
+    (await db.trip.findMany({ where: { id: { in: tripIds } }, select: { id: true } })).map(
+      (t) => t.id
+    )
+  );
 
   return (
     <div className="mx-auto max-w-5xl">
@@ -42,7 +51,7 @@ export default async function SolicitacoesPage() {
       )}
 
       <SolicitacoesClient
-        canWrite={canWrite(session.role)}
+        canWrite={writer}
         requests={requests.map((r) => ({
           id: r.id,
           protocol: protocolOf(r.id),
@@ -70,6 +79,7 @@ export default async function SolicitacoesPage() {
               .filter(Boolean)
               .join(" · "),
           },
+          tripId: r.tripId && liveTrips.has(r.tripId) ? r.tripId : null,
           chosenQuoteId: r.chosenQuoteId,
           events: r.events.map((e) => ({
             status: e.status,

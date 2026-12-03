@@ -9,6 +9,18 @@ export function onlyDigits(v: string | null | undefined) {
   return String(v ?? "").replace(/\D/g, "");
 }
 
+/** Confere os dígitos verificadores do CPF (com ou sem pontuação). */
+export function isValidCpf(v: string | null | undefined) {
+  const d = onlyDigits(v);
+  if (d.length !== 11 || /^(\d)\1{10}$/.test(d)) return false;
+  const digit = (n: number) => {
+    let sum = 0;
+    for (let i = 0; i < n; i++) sum += Number(d[i]) * (n + 1 - i);
+    return ((sum * 10) % 11) % 10;
+  };
+  return digit(9) === Number(d[9]) && digit(10) === Number(d[10]);
+}
+
 export function formatCpf(v: string | null | undefined) {
   const d = onlyDigits(v).padStart(11, "0").slice(-11);
   if (d.length !== 11) return v ?? "";
